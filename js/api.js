@@ -1,7 +1,35 @@
 // api.js
-// Previsão do Tempo — versão sem backend.
-// Consulta a Geocoding API e a Forecast API da Open-Meteo diretamente via fetch.
 
+/**
+ * Realiza a busca completa da previsão do tempo de uma cidade, integrando
+ * a API de Geocoding para obter as coordenadas e a API de Forecast para os dados climáticos.
+ *
+ * @async
+ * @function buscarPrevisaoDaCidade
+ * @param {string} nomeCidade - O nome da cidade a ser pesquisada (ex: "São Paulo").
+ * @returns {Promise<Object>} Promessa que resolve com um objeto contendo os dados meteorológicos.
+ * @returns {string} returns.cidade - Nome oficial da cidade encontrada.
+ * @returns {string} returns.pais - Nome do país retornado pela geolocalização.
+ * @returns {number} returns.temperatura - Temperatura atual em graus Celsius.
+ * @returns {number} returns.weathercode - Código numérico da condição climática (padrão WMO).
+ * @returns {boolean} returns.ehNoite - `true` se for período noturno no local, `false` se for dia.
+ *
+ * @throws {Error} Lança um erro com a mensagem "Digite o nome de uma cidade para buscar." se a entrada estiver vazia.
+ * @throws {Error} Lança um erro com a mensagem "Cidade não encontrada." se a API de geocoding não retornar resultados.
+ * @throws {Error} Lança um erro com a mensagem "Excesso de requisições. Tente novamente mais tarde." se o limite de taxa (status 429) for atingido.
+ * @throws {Error} Lança um erro com a mensagem "Conexão lenta: requisição excedeu o tempo limite (timeout)" em caso de timeout de rede.
+ * @throws {Error} Lança um erro se o formato da resposta JSON for inválido ou se houver falha de rede (status 500).
+ *
+ * @example
+ * // Exemplo de uso assíncrono básico:
+ * try {
+ *   const dadosClima = await buscarPrevisaoDaCidade('São Paulo');
+ *   console.log(dadosClima);
+ *   // Output: { cidade: 'São Paulo', pais: 'Brasil', temperatura: 22, weathercode: 1, ehNoite: false }
+ * } catch (erro) {
+ *   console.error('Falha ao buscar clima:', erro.message);
+ * }
+ */
 
 const searchBox = typeof document !== 'undefined' ? document.getElementById('searchBox') : null;
 const resultBox = typeof document !== 'undefined' ? document.getElementById('resultBox') : null;
@@ -82,7 +110,6 @@ async function fetchComTimeout(url, ms = 1000) {
     throw erro;
   }
 }
-
 async function buscarCoordenadas(nomeCidade) {
   if (!nomeCidade || !nomeCidade.trim()) {
     throw new Error('Digite o nome de uma cidade para buscar.');
@@ -104,11 +131,13 @@ async function buscarCoordenadas(nomeCidade) {
 
   const dados = await resposta.json();
 
-  if (!dados || !Array.isArray(dados.results)) {
+  
+  if (!dados || typeof dados !== 'object' || !('results' in dados)) {
     throw new Error('A API retornou um formato de dados inválido.');
   }
 
-  if (dados.results.length === 0) {
+
+  if (!Array.isArray(dados.results) || dados.results.length === 0) {
     throw new Error('Cidade não encontrada.');
   }
 
