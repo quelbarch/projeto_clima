@@ -62,7 +62,6 @@ describe('Testes Unitários - App de Clima', () => {
   });
 
   test('2. Nome de cidade inexistente lança exceção tratada', async () => {
-    // Cenário 1: API retorna objeto sem a chave results
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -72,7 +71,6 @@ describe('Testes Unitários - App de Clima', () => {
     await expect(buscarPrevisaoDaCidade('gnunteori'))
       .rejects.toThrow('Cidade não encontrada.');
 
-    // Cenário 2: API retorna results como array vazio
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -121,7 +119,7 @@ describe('Testes Unitários - App de Clima', () => {
 
     await expect(buscarPrevisaoDaCidade('São Paulo'))
       .rejects.toThrow('Conexão lenta: requisição excedeu o tempo limite (timeout)');
-  }, 3000);
+  }, 8000);
 
   test('7. API mudou e quebrou o formato (não é um objeto)', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({

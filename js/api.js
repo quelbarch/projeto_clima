@@ -1,15 +1,5 @@
 // api.js
 
-/**
- * Realiza a busca completa da previsão do tempo de uma cidade, integrando
- * a API de Geocoding para obter as coordenadas e a API de Forecast para os dados climáticos.
- *
- * @async
- * @function buscarPrevisaoDaCidade
- * @param {string} nomeCidade - O nome da cidade a ser pesquisada (ex: "São Paulo").
- * @returns {Promise<Object>} Promessa que resolve com um objeto contendo os dados meteorológicos.
- */
-
 const searchBox = typeof document !== 'undefined' ? document.getElementById('searchBox') : null;
 const resultBox = typeof document !== 'undefined' ? document.getElementById('resultBox') : null;
 const searchForm = typeof document !== 'undefined' ? document.getElementById('searchForm') : null;
@@ -99,7 +89,7 @@ function formatarDataItemPrevisao(stringData) {
   };
 }
 
-async function fetchComTimeout(url, ms = 1000) {
+async function fetchComTimeout(url, ms = 6000) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), ms);
   try {
@@ -124,7 +114,7 @@ async function buscarCoordenadas(nomeCidade) {
     nomeCidade
   )}&count=1&language=pt&format=json`;
 
-  const resposta = await fetchComTimeout(url, 1000);
+  const resposta = await fetchComTimeout(url, 6000);
 
   if (resposta.status === 429) {
     throw new Error('Excesso de requisições. Tente novamente mais tarde.');
@@ -140,7 +130,6 @@ async function buscarCoordenadas(nomeCidade) {
     throw new Error('A API retornou um formato de dados inválido.');
   }
 
-  // Se 'results' não existir ou for uma lista vazia, significa que a cidade não existe
   if (!dados.results || !Array.isArray(dados.results) || dados.results.length === 0) {
     throw new Error('Cidade não encontrada.');
   }
@@ -152,7 +141,7 @@ async function buscarCoordenadas(nomeCidade) {
 async function buscarClimaAtual(latitude, longitude) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=6&timezone=auto`;
 
-  const resposta = await fetchComTimeout(url, 1000);
+  const resposta = await fetchComTimeout(url, 6000);
 
   if (resposta.status === 429) {
     throw new Error('Excesso de requisições. Tente novamente mais tarde.');
@@ -166,21 +155,14 @@ async function buscarClimaAtual(latitude, longitude) {
 
   if (
     !dados ||
-    (!dados.current && !dados.current_weather) ||
+    !dados.current ||
     !dados.daily ||
     !dados.daily.time
   ) {
     throw new Error('Formato de dados de clima inválido retornado pela API.');
   }
 
-  const atual = dados.current || {
-    temperature_2m: dados.current_weather.temperature,
-    relative_humidity_2m: 0,
-    wind_speed_10m: dados.current_weather.windspeed,
-    precipitation: 0,
-    weather_code: dados.current_weather.weathercode,
-    is_day: dados.current_weather.is_day
-  };
+  const atual = dados.current;
 
   const previsao5Dias = [];
   const totalDias = Math.min(dados.daily.time.length, 6);
@@ -195,12 +177,12 @@ async function buscarClimaAtual(latitude, longitude) {
   }
 
   return {
-    temperatura: atual.temperature_2m ?? dados.current_weather.temperature,
+    temperatura: atual.temperature_2m,
     umidade: atual.relative_humidity_2m ?? 0,
-    vento: atual.wind_speed_10m ?? dados.current_weather.windspeed ?? 0,
+    vento: atual.wind_speed_10m ?? 0,
     precipitacao: atual.precipitation ?? 0,
-    weathercode: atual.weather_code ?? dados.current_weather.weathercode,
-    is_day: atual.is_day ?? dados.current_weather.is_day,
+    weathercode: atual.weather_code,
+    is_day: atual.is_day,
     tempMaxHoje: Math.round(dados.daily.temperature_2m_max[0]),
     tempMinHoje: Math.round(dados.daily.temperature_2m_min[0]),
     previsao5Dias
@@ -228,7 +210,6 @@ async function buscarPrevisaoDaCidade(nomeCidade) {
   };
 }
 
-// Interface gráfica
 function atualizarIconeTema(ehNoite) {
   if (themeToggleIcon) themeToggleIcon.textContent = ehNoite ? '☀️' : '🌙';
 }
