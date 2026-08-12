@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com; style-src 'self' 'unsafe-inline';" />
   <title>Previsão do Tempo</title>
 
   <!-- Biblioteca de ícones de clima (Weather Icons) - local -->
   <link rel="stylesheet" href="assets/css/weather-icons.min.css" />
-
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body id="pageBody">
@@ -30,6 +30,7 @@
             placeholder="Digite o nome da cidade"
             autocomplete="off"
             required
+            maxlength="100"
           />
           <button type="submit">Buscar</button>
         </form>
@@ -49,7 +50,7 @@
         <p class="description" id="description">--</p>
         <p class="datetime" id="datetime">--</p>
 
-        <!-- Bloco Temp Máxima e Mínima (Visível se não houver previsão de 5 dias) -->
+        <!-- Bloco Temp Máxima e Mínima -->
         <div class="temp-range-badge" id="tempRangeBadge">
           <div class="range-item">
             <span class="range-label">MÁXIMA</span>
@@ -83,9 +84,7 @@
         <!-- Previsão dos Próximos 5 Dias -->
         <div class="forecast-section" id="forecastSection">
           <h2 class="forecast-title">Próximos Dias</h2>
-          <div class="forecast-list" id="forecastList">
-            <!-- Renderizado dinamicamente via JavaScript -->
-          </div>
+          <div class="forecast-list" id="forecastList"></div>
         </div>
 
         <button type="button" id="homeButton" class="home-button" aria-label="Nova busca">
@@ -93,6 +92,16 @@
         </button>
       </div>
     </section>
+
+    <!-- Rodapé Externo (Avisos de Privacidade e Licenciamento) -->
+    <footer class="external-footer">
+      <p class="footer-line">
+        🔒 Esta aplicação não coleta, armazena ou compartilha dados pessoais. As buscas são processadas em tempo real e não são registradas.
+      </p>
+      <p class="footer-line">
+        🖼️ Dados meteorológicos fornecidos por <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> sob licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+      </p>
+    </footer>
 
   </main>
 
