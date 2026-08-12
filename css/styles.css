@@ -63,7 +63,7 @@ body.tema-noite .theme-toggle-btn {
   width: 100%;
   min-height: 260px;
   border-radius: 16px;
-  background: linear-gradient(180deg, #6fb8e8 0%, #cfe9fb 100%);
+  background: linear-gradient(180deg, #9be2f9 0%, #cfe9fb 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -82,17 +82,18 @@ body.tema-noite .sky-box {
 /* Card central branco */
 .card {
   background: #ffffff;
-  border-radius: 16px;
-  padding: 28px 32px;
+  border-radius: 20px;
+  padding: 28px 24px;
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .card-title {
   color: #2f5f8a;
   font-size: 1.25rem;
+  font-weight: 700;
   margin-bottom: 20px;
 }
 
@@ -109,7 +110,7 @@ body.tema-noite .sky-box {
   border-radius: 8px;
   font-size: 0.9rem;
   outline: none;
-  min-width: 0; /* Impede estouro em telas pequenas */
+  min-width: 0;
 }
 
 .search-form input:focus {
@@ -145,11 +146,11 @@ body.tema-noite .sky-box {
   word-break: break-word;
 }
 
-/* Caixa de destaque do Clima */
+/* Caixa de destaque do Clima Principal */
 .temp-box {
-  background: #cfe9fb;
-  border-radius: 12px;
-  padding: 20px 0;
+  background: #dbeafe;
+  border-radius: 14px;
+  padding: 16px 0;
   margin-bottom: 16px;
   display: flex;
   align-items: center;
@@ -163,17 +164,23 @@ body.tema-noite .sky-box {
 }
 
 .temperature {
-  font-size: 2.5rem;
+  font-size: 2.2rem;
   font-weight: 700;
   color: #1f2d3d;
+}
+
+.temp-max-min-inline {
+  font-size: 1.3rem;
+  color: #6b7280;
+  font-weight: 400;
 }
 
 /* Informações de Cidade, Descrição e Data */
 .location {
   color: #2f5f8a;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   word-break: break-word;
 }
 
@@ -187,7 +194,165 @@ body.tema-noite .sky-box {
 .datetime {
   color: #8a97a3;
   font-size: 0.78rem;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+}
+
+/* Bloco Amarelo Máxima e Mínima Compacto */
+.temp-range-badge {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 16px;
+  margin: 0 auto 16px auto;
+  max-width: 170px;
+  box-shadow: 0 4px 10px rgba(250, 204, 21, 0.2);
+}
+
+.range-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.range-label {
+  font-size: 0.6rem;
+  color: #713f12;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.range-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+/* Métricas Adicionais */
+.extra-metrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.metric-card {
+  flex: 1;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.metric-icon {
+  font-size: 1.2rem;
+  color: #3b82f6;
+}
+
+.metric-label {
+  font-size: 0.6rem;
+  color: #6b7280;
+  font-weight: 700;
+}
+
+.metric-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1f2d3d;
+}
+
+/* Lista da Previsão de 5 Dias com Alinhamento em Grid */
+.forecast-section {
+  margin-bottom: 16px;
+}
+
+.forecast-title {
+  font-size: 0.95rem;
+  color: #2f5f8a;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.forecast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forecast-item {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+}
+
+.forecast-date-box {
+  text-align: left;
+}
+
+.forecast-day-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #334155;
+  display: block;
+}
+
+.forecast-sub-date {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.forecast-condition-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.forecast-condition-box .wi {
+  font-size: 1.4rem;
+  color: #3b82f6;
+}
+
+.forecast-desc {
+  font-size: 0.65rem;
+  color: #64748b;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
+.forecast-temps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.temp-max-row {
+  color: #1e293b;
+}
+
+.temp-max-row span {
+  color: #ef4444;
+  margin-right: 2px;
+}
+
+.temp-min-row {
+  color: #64748b;
+}
+
+.temp-min-row span {
+  color: #3b82f6;
+  margin-right: 2px;
 }
 
 /* Botão Início */
@@ -198,22 +363,23 @@ body.tema-noite .sky-box {
   color: #ffffff;
   border: none;
   outline: none;
-  border-radius: 8px;
-  width: 40px;
-  height: 40px;
-  font-size: 1.2rem;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  font-size: 1.3rem;
   cursor: pointer;
   transition: background 0.2s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin-top: 8px;
 }
 
 .home-button:hover {
   background: #2563eb;
 }
 
-/* --- REGRAS DE RESPONSIVIDADE (MOBILE & TABLET) --- */
+/* --- REGRAS DE RESPONSIVIDADE --- */
 
 @media (max-width: 600px) {
   body {
@@ -229,19 +395,13 @@ body.tema-noite .sky-box {
   }
 
   .sky-box {
-    padding: 24px 12px;
-    min-height: auto;
+    padding: 20px 12px;
     border-radius: 12px;
   }
 
   .card {
     padding: 20px 16px;
-    border-radius: 12px;
-  }
-
-  .card-title {
-    font-size: 1.1rem;
-    margin-bottom: 16px;
+    border-radius: 16px;
   }
 
   .search-form {
@@ -256,38 +416,16 @@ body.tema-noite .sky-box {
     font-size: 0.95rem;
   }
 
-  .temp-box {
-    padding: 14px 0;
-    gap: 8px;
-  }
-
-  .temp-box .wi {
-    font-size: 1.8rem;
-  }
-
   .temperature {
-    font-size: 2rem;
-  }
-
-  .location {
-    font-size: 1rem;
-  }
-
-  .description {
-    font-size: 0.85rem;
-  }
-
-  .datetime {
-    font-size: 0.75rem;
+    font-size: 1.8rem;
   }
 }
 
-/* Telas com pouca altura vertical (ex: celulares na horizontal) */
 @media (max-height: 500px) {
   body {
     align-items: flex-start;
   }
-  
+
   .theme-toggle-btn {
     position: fixed;
   }

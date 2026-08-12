@@ -40,13 +40,54 @@
     <!-- Tela de resultado -->
     <section class="sky-box" id="resultBox" hidden>
       <div class="card">
+        <h1 class="card-title">Previsão do Tempo</h1>
         <div class="temp-box">
           <i class="wi" id="weatherIcon"></i>
-          <p class="temperature" id="temperature">--°</p>
+          <p class="temperature"><span id="temperature">--</span>° <span class="temp-max-min-inline" id="tempMaxMinInline">/ --°</span></p>
         </div>
         <p class="location" id="location">--</p>
         <p class="description" id="description">--</p>
         <p class="datetime" id="datetime">--</p>
+
+        <!-- Bloco Temp Máxima e Mínima (Visível se não houver previsão de 5 dias) -->
+        <div class="temp-range-badge" id="tempRangeBadge">
+          <div class="range-item">
+            <span class="range-label">MÁXIMA</span>
+            <span class="range-val" id="todayMax">--°</span>
+          </div>
+          <div class="range-item">
+            <span class="range-label">MÍNIMA</span>
+            <span class="range-val" id="todayMin">--°</span>
+          </div>
+        </div>
+
+        <!-- Variáveis Meteorológicas Adicionais -->
+        <div class="extra-metrics" id="extraMetrics">
+          <div class="metric-card">
+            <i class="wi wi-humidity metric-icon"></i>
+            <span class="metric-label">UMIDADE</span>
+            <span class="metric-value" id="humidity">--%</span>
+          </div>
+          <div class="metric-card">
+            <i class="wi wi-strong-wind metric-icon"></i>
+            <span class="metric-label">VENTO</span>
+            <span class="metric-value" id="windSpeed">-- km/h</span>
+          </div>
+          <div class="metric-card">
+            <i class="wi wi-raindrops metric-icon"></i>
+            <span class="metric-label">PRECIPITAÇÃO</span>
+            <span class="metric-value" id="precipitation">-- mm</span>
+          </div>
+        </div>
+
+        <!-- Previsão dos Próximos 5 Dias -->
+        <div class="forecast-section" id="forecastSection">
+          <h2 class="forecast-title">Próximos Dias</h2>
+          <div class="forecast-list" id="forecastList">
+            <!-- Renderizado dinamicamente via JavaScript -->
+          </div>
+        </div>
+
         <button type="button" id="homeButton" class="home-button" aria-label="Nova busca">
           ⌂
         </button>

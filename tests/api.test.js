@@ -8,7 +8,7 @@ describe('Testes Unitários - App de Clima', () => {
     jest.restoreAllMocks();
   });
 
-  test('1. Nome de cidade válido retorna dados meteorológicos', async () => {
+  test('1. Nome de cidade válido retorna dados meteorológicos, variáveis adicionais e previsão de 5 dias', async () => {
     jest.spyOn(global, 'fetch')
       .mockResolvedValueOnce({
         ok: true,
@@ -21,7 +21,20 @@ describe('Testes Unitários - App de Clima', () => {
         ok: true,
         status: 200,
         json: async () => ({
-          current_weather: { temperature: 20, weathercode: 1, is_day: 1 }
+          current: {
+            temperature_2m: 22,
+            relative_humidity_2m: 81,
+            wind_speed_10m: 22,
+            precipitation: 0,
+            weather_code: 3,
+            is_day: 1
+          },
+          daily: {
+            time: ['2025-11-02', '2025-11-03', '2025-11-04', '2025-11-05', '2025-11-06', '2025-11-07'],
+            temperature_2m_max: [22, 23, 27, 29, 19, 21],
+            temperature_2m_min: [18, 19, 18, 17, 15, 16],
+            weather_code: [3, 99, 45, 45, 3, 0]
+          }
         })
       });
 
@@ -30,13 +43,36 @@ describe('Testes Unitários - App de Clima', () => {
     expect(resultado).toEqual({
       cidade: 'São Paulo',
       pais: 'Brasil',
-      temperatura: 20,
-      weathercode: 1,
-      ehNoite: false
+      temperatura: 22,
+      umidade: 81,
+      vento: 22,
+      precipitacao: 0,
+      weathercode: 3,
+      tempMaxHoje: 22,
+      tempMinHoje: 18,
+      ehNoite: false,
+      previsao5Dias: [
+        { data: '2025-11-03', max: 23, min: 19, weathercode: 99 },
+        { data: '2025-11-04', max: 27, min: 18, weathercode: 45 },
+        { data: '2025-11-05', max: 29, min: 17, weathercode: 45 },
+        { data: '2025-11-06', max: 19, min: 15, weathercode: 3 },
+        { data: '2025-11-07', max: 21, min: 16, weathercode: 0 }
+      ]
     });
   });
 
   test('2. Nome de cidade inexistente lança exceção tratada', async () => {
+    // Cenário 1: API retorna objeto sem a chave results
+    jest.spyOn(global, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({})
+    });
+
+    await expect(buscarPrevisaoDaCidade('gnunteori'))
+      .rejects.toThrow('Cidade não encontrada.');
+
+    // Cenário 2: API retorna results como array vazio
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -87,11 +123,11 @@ describe('Testes Unitários - App de Clima', () => {
       .rejects.toThrow('Conexão lenta: requisição excedeu o tempo limite (timeout)');
   }, 3000);
 
-  test('7. API mudou e quebrou o formato', async () => {
+  test('7. API mudou e quebrou o formato (não é um objeto)', async () => {
     jest.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: async () => ({ dados_com_formato_errado: true })
+      json: async () => null
     });
 
     await expect(buscarPrevisaoDaCidade('São Paulo'))
