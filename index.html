@@ -4,9 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Previsão do Tempo</title>
+
+  <!-- Biblioteca de ícones de clima (Weather Icons) - local -->
+  <link rel="stylesheet" href="assets/css/weather-icons.min.css" />
+
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body id="pageBody">
+
+  <!-- Botão de alternar tema manual -->
+  <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Alternar Tema">
+    <span id="themeToggleIcon">🌙</span>
+  </button>
 
   <main class="weather-wrapper">
 
@@ -32,9 +41,12 @@
     <section class="sky-box" id="resultBox" hidden>
       <div class="card">
         <div class="temp-box">
+          <i class="wi" id="weatherIcon"></i>
           <p class="temperature" id="temperature">--°</p>
         </div>
         <p class="location" id="location">--</p>
+        <p class="description" id="description">--</p>
+        <p class="datetime" id="datetime">--</p>
         <button type="button" id="homeButton" class="home-button" aria-label="Nova busca">
           ⌂
         </button>

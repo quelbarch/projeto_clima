@@ -12,14 +12,51 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  position: relative;
+  transition: background-color 0.3s ease;
 }
 
+/* --- Tema Noturno Fundo Escuro --- */
+body.tema-noite {
+  background-color: #10142b;
+}
+
+/* Botão Flutuante para Alternar Tema */
+.theme-toggle-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #ffffff;
+  border: 1px solid #d7dee5;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  z-index: 10;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.08);
+}
+
+body.tema-noite .theme-toggle-btn {
+  background: #1b2038;
+  border-color: #2e375b;
+  color: #ffffff;
+}
+
+/* Estrutura Principal */
 .weather-wrapper {
   width: 100%;
   max-width: 600px;
 }
 
-/* Caixa com o gradiente de céu */
 .sky-box {
   width: 100%;
   min-height: 260px;
@@ -29,22 +66,26 @@ body {
   align-items: center;
   justify-content: center;
   padding: 32px 16px;
+  transition: background 0.3s ease;
 }
 
-/* Garante que a seção com "hidden" fique realmente escondida */
+body.tema-noite .sky-box {
+  background: linear-gradient(180deg, #10142b 0%, #1b2038 100%);
+}
+
 .sky-box[hidden] {
   display: none;
 }
 
-/* Card branco central */
+/* Card central branco (se mantêm branco tanto no modo claro quanto no modo noturno) */
 .card {
   background: #ffffff;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 28px 32px;
   width: 100%;
   max-width: 360px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .card-title {
@@ -53,6 +94,7 @@ body {
   margin-bottom: 20px;
 }
 
+/* Formulário de Busca */
 .search-form {
   display: flex;
   gap: 8px;
@@ -74,7 +116,7 @@ body {
 .search-form button {
   -webkit-appearance: none;
   appearance: none;
-  background: #2f6fd6;
+  background: #3b82f6;
   color: #ffffff;
   border: none;
   outline: none;
@@ -86,7 +128,7 @@ body {
 }
 
 .search-form button:hover {
-  background: #255bb0;
+  background: #2563eb;
 }
 
 .error-message {
@@ -98,12 +140,21 @@ body {
   font-size: 0.85rem;
 }
 
-/* Tela de resultado */
+/* Caixa de destaque do Clima (Azul Claro) */
 .temp-box {
-  background: #e4e9ee;
-  border-radius: 10px;
-  padding: 16px 0;
+  background: #cfe9fb;
+  border-radius: 12px;
+  padding: 20px 0;
   margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.temp-box .wi {
+  font-size: 2.2rem;
+  color: #2f6fd6;
 }
 
 .temperature {
@@ -112,32 +163,51 @@ body {
   color: #1f2d3d;
 }
 
+/* Informações de Cidade, Descrição e Data */
 .location {
   color: #2f5f8a;
-  font-weight: 600;
-  margin-bottom: 16px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 6px;
 }
 
+.description {
+  color: #5c7185;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.datetime {
+  color: #8a97a3;
+  font-size: 0.78rem;
+  margin-bottom: 20px;
+}
+
+/* Botão Início */
 .home-button {
   -webkit-appearance: none;
   appearance: none;
-  background: #2f6fd6;
+  background: #3b82f6;
   color: #ffffff;
   border: none;
   outline: none;
   border-radius: 8px;
-  width: 36px;
-  height: 36px;
-  font-size: 1.1rem;
+  width: 40px;
+  height: 40px;
+  font-size: 1.2rem;
   cursor: pointer;
   transition: background 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .home-button:hover {
-  background: #255bb0;
+  background: #2563eb;
 }
 
-/* Responsividade para telas menores */
+/* Responsividade */
 @media (max-width: 480px) {
   .card {
     padding: 22px 18px;
