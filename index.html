@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Previsão do Tempo</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <main class="weather-wrapper">
+
+    <!-- Tela de busca -->
+    <section class="sky-box" id="searchBox">
+      <div class="card">
+        <h1 class="card-title">Previsão do Tempo</h1>
+        <form id="searchForm" class="search-form">
+          <input
+            type="text"
+            id="cityInput"
+            placeholder="Digite o nome da cidade"
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Buscar</button>
+        </form>
+        <p class="error-message" id="errorMessage" hidden></p>
+      </div>
+    </section>
+
+    <!-- Tela de resultado -->
+    <section class="sky-box" id="resultBox" hidden>
+      <div class="card">
+        <div class="temp-box">
+          <p class="temperature" id="temperature">--°</p>
+        </div>
+        <p class="location" id="location">--</p>
+        <button type="button" id="homeButton" class="home-button" aria-label="Nova busca">
+          ⌂
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/api.js"></script>
+</body>
+</html>
