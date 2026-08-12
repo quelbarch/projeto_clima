@@ -2,30 +2,26 @@
 // Previsão do Tempo — versão sem backend.
 // Consulta a Geocoding API e a Forecast API da Open-Meteo diretamente via fetch.
 
-const searchBox = document.getElementById('searchBox');
-const resultBox = document.getElementById('resultBox');
-const searchForm = document.getElementById('searchForm');
-const cityInput = document.getElementById('cityInput');
-const errorMessage = document.getElementById('errorMessage');
 
-const temperatureEl = document.getElementById('temperature');
-const locationEl = document.getElementById('location');
-const descriptionEl = document.getElementById('description');
-const datetimeEl = document.getElementById('datetime');
-const weatherIconEl = document.getElementById('weatherIcon');
-const homeButton = document.getElementById('homeButton');
-const pageBody = document.getElementById('pageBody');
+const searchBox = typeof document !== 'undefined' ? document.getElementById('searchBox') : null;
+const resultBox = typeof document !== 'undefined' ? document.getElementById('resultBox') : null;
+const searchForm = typeof document !== 'undefined' ? document.getElementById('searchForm') : null;
+const cityInput = typeof document !== 'undefined' ? document.getElementById('cityInput') : null;
+const errorMessage = typeof document !== 'undefined' ? document.getElementById('errorMessage') : null;
 
-// Elementos do Botão de Alternar Tema
-const themeToggleBtn = document.getElementById('themeToggleBtn');
-const themeToggleIcon = document.getElementById('themeToggleIcon');
+const temperatureEl = typeof document !== 'undefined' ? document.getElementById('temperature') : null;
+const locationEl = typeof document !== 'undefined' ? document.getElementById('location') : null;
+const descriptionEl = typeof document !== 'undefined' ? document.getElementById('description') : null;
+const datetimeEl = typeof document !== 'undefined' ? document.getElementById('datetime') : null;
+const weatherIconEl = typeof document !== 'undefined' ? document.getElementById('weatherIcon') : null;
+const homeButton = typeof document !== 'undefined' ? document.getElementById('homeButton') : null;
+const pageBody = typeof document !== 'undefined' ? document.getElementById('pageBody') : null;
 
-// Guarda se o usuário escolheu um tema manualmente
+const themeToggleBtn = typeof document !== 'undefined' ? document.getElementById('themeToggleBtn') : null;
+const themeToggleIcon = typeof document !== 'undefined' ? document.getElementById('themeToggleIcon') : null;
+
 let temaManualDefinido = false;
 
-/**
- * Tabela de tradução dos "weathercode" da Open-Meteo (padrão WMO).
- */
 const CODIGOS_CLIMA = {
   0:  { descricao: 'Céu limpo',                 icone: 'wi-day-sunny',          iconeNoite: 'wi-night-clear' },
   1:  { descricao: 'Predominantemente limpo',   icone: 'wi-day-sunny-overcast', iconeNoite: 'wi-night-alt-partly-cloudy' },
@@ -50,35 +46,6 @@ const CODIGOS_CLIMA = {
   99: { descricao: 'Trovoada com granizo forte', icone: 'wi-storm-showers',     iconeNoite: 'wi-night-alt-storm-showers' }
 };
 
-function atualizarIconeTema(ehNoite) {
-  themeToggleIcon.textContent = ehNoite ? '☀️' : '🌙';
-}
-
-function alternarTemaManual() {
-  const ehNoite = pageBody.classList.toggle('tema-noite');
-  temaManualDefinido = true;
-  atualizarIconeTema(ehNoite);
-  localStorage.setItem('temaPreferido', ehNoite ? 'noite' : 'dia');
-}
-
-function carregarTemaSalvo() {
-  const temaSalvo = localStorage.getItem('temaPreferido');
-  if (temaSalvo) {
-    const ehNoite = temaSalvo === 'noite';
-    pageBody.classList.toggle('tema-noite', ehNoite);
-    atualizarIconeTema(ehNoite);
-    temaManualDefinido = true;
-  }
-}
-
-function aplicarTemaPorHorario(ehNoite) {
-  // Só altera o tema de forma automática se o usuário ainda NÃO escolheu manualmente
-  if (!temaManualDefinido) {
-    pageBody.classList.toggle('tema-noite', ehNoite);
-    atualizarIconeTema(ehNoite);
-  }
-}
-
 function obterInfoClima(weathercode, ehNoite) {
   const info = CODIGOS_CLIMA[weathercode];
   if (!info) {
@@ -100,60 +67,49 @@ function formatarDataHora(data) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-function mostrarErro(mensagem) {
-  errorMessage.textContent = mensagem;
-  errorMessage.hidden = false;
-}
-
-function limparErro() {
-  errorMessage.hidden = true;
-  errorMessage.textContent = '';
-}
-
-function mostrarResultado({ cidade, pais, temperatura, weathercode, ehNoite }) {
-  const agora = new Date();
-  const { descricao, icone } = obterInfoClima(weathercode, ehNoite);
-
-  temperatureEl.textContent = `${Math.round(temperatura)}°`;
-  locationEl.textContent = `${cidade}, ${pais}`;
-  descriptionEl.textContent = descricao;
-  datetimeEl.textContent = formatarDataHora(agora);
-
-  weatherIconEl.className = `wi ${icone}`;
-
-  aplicarTemaPorHorario(ehNoite);
-
-  searchBox.hidden = true;
-  resultBox.hidden = false;
-}
-
-function voltarParaBusca() {
-  resultBox.hidden = true;
-  searchBox.hidden = false;
-  cityInput.value = '';
-  cityInput.focus();
+async function fetchComTimeout(url, ms = 1000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  try {
+    const resposta = await fetch(url, { signal: controller.signal });
+    clearTimeout(id);
+    return resposta;
+  } catch (erro) {
+    clearTimeout(id);
+    if (erro.name === 'AbortError') {
+      throw new Error('Conexão lenta: requisição excedeu o tempo limite (timeout)');
+    }
+    throw erro;
+  }
 }
 
 async function buscarCoordenadas(nomeCidade) {
+  if (!nomeCidade || !nomeCidade.trim()) {
+    throw new Error('Digite o nome de uma cidade para buscar.');
+  }
+
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
     nomeCidade
   )}&count=1&language=pt&format=json`;
 
-  let resposta;
-  try {
-    resposta = await fetch(url);
-  } catch (erro) {
-    throw new Error('Não foi possível conectar à internet. Verifique sua conexão.');
+  const resposta = await fetchComTimeout(url, 1000);
+
+  if (resposta.status === 429) {
+    throw new Error('Excesso de requisições. Tente novamente mais tarde.');
   }
 
   if (!resposta.ok) {
-    throw new Error('Erro ao buscar a cidade. Tente novamente mais tarde.');
+    throw new Error('Erro na requisição da API de Geocoding.');
   }
 
   const dados = await resposta.json();
 
-  if (!dados.results || dados.results.length === 0) {
-    throw new Error('Cidade não encontrada. Tente novamente.');
+  if (!dados || !Array.isArray(dados.results)) {
+    throw new Error('A API retornou um formato de dados inválido.');
+  }
+
+  if (dados.results.length === 0) {
+    throw new Error('Cidade não encontrada.');
   }
 
   const { latitude, longitude, name, country } = dados.results[0];
@@ -163,21 +119,20 @@ async function buscarCoordenadas(nomeCidade) {
 async function buscarClimaAtual(latitude, longitude) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
 
-  let resposta;
-  try {
-    resposta = await fetch(url);
-  } catch (erro) {
-    throw new Error('Não foi possível conectar à internet. Verifique sua conexão.');
+  const resposta = await fetchComTimeout(url, 1000);
+
+  if (resposta.status === 429) {
+    throw new Error('Excesso de requisições. Tente novamente mais tarde.');
   }
 
   if (!resposta.ok) {
-    throw new Error('Erro ao consultar a previsão do tempo. Tente novamente mais tarde.');
+    throw new Error('Erro ao consultar os dados meteorológicos.');
   }
 
   const dados = await resposta.json();
 
-  if (!dados.current_weather) {
-    throw new Error('Não foi possível obter os dados do clima para essa localização.');
+  if (!dados || !dados.current_weather || typeof dados.current_weather.temperature === 'undefined') {
+    throw new Error('Formato de dados de clima inválido retornado pela API.');
   }
 
   return dados.current_weather;
@@ -198,27 +153,106 @@ async function buscarPrevisaoDaCidade(nomeCidade) {
   };
 }
 
-// Event Listeners
-searchForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  limparErro();
+// Interface gráfica e inicialização
+function atualizarIconeTema(ehNoite) {
+  if (themeToggleIcon) themeToggleIcon.textContent = ehNoite ? '☀️' : '🌙';
+}
 
-  const cidade = cityInput.value.trim();
-  if (!cidade) {
-    mostrarErro('Digite o nome de uma cidade.');
-    return;
+function alternarTemaManual() {
+  if (!pageBody) return;
+  const ehNoite = pageBody.classList.toggle('tema-noite');
+  temaManualDefinido = true;
+  atualizarIconeTema(ehNoite);
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem('temaPreferido', ehNoite ? 'noite' : 'dia');
+  }
+}
+
+function carregarTemaSalvo() {
+  if (typeof localStorage === 'undefined' || !pageBody) return;
+  const temaSalvo = localStorage.getItem('temaPreferido');
+  if (temaSalvo) {
+    const ehNoite = temaSalvo === 'noite';
+    pageBody.classList.toggle('tema-noite', ehNoite);
+    atualizarIconeTema(ehNoite);
+    temaManualDefinido = true;
+  }
+}
+
+function aplicarTemaPorHorario(ehNoite) {
+  if (!temaManualDefinido && pageBody) {
+    pageBody.classList.toggle('tema-noite', ehNoite);
+    atualizarIconeTema(ehNoite);
+  }
+}
+
+function mostrarErro(mensagem) {
+  if (errorMessage) {
+    errorMessage.textContent = mensagem;
+    errorMessage.hidden = false;
+  }
+}
+
+function limparErro() {
+  if (errorMessage) {
+    errorMessage.hidden = true;
+    errorMessage.textContent = '';
+  }
+}
+
+function mostrarResultado({ cidade, pais, temperatura, weathercode, ehNoite }) {
+  const agora = new Date();
+  const { descricao, icone } = obterInfoClima(weathercode, ehNoite);
+
+  if (temperatureEl) temperatureEl.textContent = `${Math.round(temperatura)}°`;
+  if (locationEl) locationEl.textContent = `${cidade}, ${pais}`;
+  if (descriptionEl) descriptionEl.textContent = descricao;
+  if (datetimeEl) datetimeEl.textContent = formatarDataHora(agora);
+  if (weatherIconEl) weatherIconEl.className = `wi ${icone}`;
+
+  aplicarTemaPorHorario(ehNoite);
+
+  if (searchBox) searchBox.hidden = true;
+  if (resultBox) resultBox.hidden = false;
+}
+
+function voltarParaBusca() {
+  if (resultBox) resultBox.hidden = true;
+  if (searchBox) searchBox.hidden = false;
+  if (cityInput) {
+    cityInput.value = '';
+    cityInput.focus();
+  }
+}
+
+if (typeof window !== 'undefined') {
+  if (searchForm) {
+    searchForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      limparErro();
+
+      const cidade = cityInput.value.trim();
+      try {
+        const resultado = await buscarPrevisaoDaCidade(cidade);
+        mostrarResultado(resultado);
+      } catch (err) {
+        mostrarErro(err.message || 'Erro ao consultar a previsão do tempo.');
+      }
+    });
   }
 
-  try {
-    const resultado = await buscarPrevisaoDaCidade(cidade);
-    mostrarResultado(resultado);
-  } catch (err) {
-    mostrarErro(err.message || 'Erro ao consultar a previsão do tempo.');
-  }
-});
+  if (homeButton) homeButton.addEventListener('click', voltarParaBusca);
+  if (themeToggleBtn) themeToggleBtn.addEventListener('click', alternarTemaManual);
 
-homeButton.addEventListener('click', voltarParaBusca);
-themeToggleBtn.addEventListener('click', alternarTemaManual);
+  carregarTemaSalvo();
+}
 
-// Inicializa checando se há tema salvo no navegador
-carregarTemaSalvo();
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    obterInfoClima,
+    formatarDataHora,
+    buscarCoordenadas,
+    buscarClimaAtual,
+    buscarPrevisaoDaCidade
+  };
+}
