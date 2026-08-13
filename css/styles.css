@@ -437,6 +437,7 @@ body.tema-noite .footer-line a {
 
   .weather-wrapper {
     min-height: calc(100vh - 32px);
+    justify-content: flex-start;
   }
 
   .theme-toggle-btn {
@@ -448,12 +449,18 @@ body.tema-noite .footer-line a {
   }
 
   .sky-box {
-    padding: 12px 0;
+    flex: 1;
+    padding: 0;
+    margin: 0;
   }
 
   .card {
-    padding: 24px 18px;
+    padding: 20px 16px;
     border-radius: 20px;
+  }
+
+  .card-title {
+    margin-bottom: 16px;
   }
 
   .search-form {
